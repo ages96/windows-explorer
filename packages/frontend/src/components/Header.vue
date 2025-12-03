@@ -81,6 +81,7 @@ const handleClearSearch = () => {
 };
 
 const handleSelectFolderResult = (folderId: number) => {
+  store.expandToFolder(folderId);
   store.selectFolder(folderId);
   handleClearSearch();
 };
