@@ -8,6 +8,7 @@ export interface Folder {
   parentId: number | null;
   children?: Folder[];
   files?: File[];
+  createdAt?: string;
 }
 
 export interface File {
@@ -16,6 +17,11 @@ export interface File {
   size: number;
   mimeType: string;
   createdAt: string;
+}
+
+export interface BreadcrumbItem {
+  id: number | null;
+  name: string;
 }
 
 export const useExplorerStore = defineStore("explorer", () => {
@@ -30,6 +36,8 @@ export const useExplorerStore = defineStore("explorer", () => {
   const error = ref<string | null>(null);
   const searchResults = ref<{ folders: Folder[]; files: File[] } | null>(null);
   const expandedFolders = ref<Set<number>>(new Set());
+  const navigationHistory = ref<number[]>([]);
+  const historyIndex = ref(-1);
 
   // Computed
   const selectedFolder = computed(() => {
@@ -37,12 +45,54 @@ export const useExplorerStore = defineStore("explorer", () => {
     return findFolderById(folders.value, selectedFolderId.value);
   });
 
+  const breadcrumbs = computed(() => {
+    const items: BreadcrumbItem[] = [{ id: null, name: "Root" }];
+
+    if (!selectedFolder.value) return items;
+
+    const buildPath = (folder: Folder | undefined): string[] => {
+      if (!folder) return [];
+      const path: string[] = [folder.name];
+      let current = findFolderById(folders.value, folder.parentId || 0);
+
+      while (current) {
+        path.unshift(current.name);
+        current = findFolderById(folders.value, current.parentId || 0);
+      }
+
+      return path;
+    };
+
+    const path = buildPath(selectedFolder.value);
+    let currentId: number | null = null;
+
+    // Find IDs for breadcrumb items
+    for (const name of path) {
+      const folder = folders.value.find(
+        (f) => f.name === name && f.parentId === currentId
+      );
+      if (folder) {
+        items.push({ id: folder.id, name: folder.name });
+        currentId = folder.id;
+      }
+    }
+
+    return items;
+  });
+
+  const canGoBack = computed(() => historyIndex.value > 0);
+  const canGoForward = computed(
+    () => historyIndex.value < navigationHistory.value.length - 1
+  );
+
   // Helper function to find folder by ID recursively
   const findFolderById = (
-    folders: Folder[],
-    id: number
+    folderList: Folder[],
+    id: number | null
   ): Folder | undefined => {
-    for (const folder of folders) {
+    if (id === null) return undefined;
+
+    for (const folder of folderList) {
       if (folder.id === id) return folder;
       if (folder.children) {
         const found = findFolderById(folder.children, id);
@@ -67,6 +117,14 @@ export const useExplorerStore = defineStore("explorer", () => {
   };
 
   const selectFolder = async (folderId: number) => {
+    // Update navigation history
+    if (selectedFolderId.value !== folderId) {
+      // Remove any forward history if we're navigating to a new folder
+      navigationHistory.value = navigationHistory.value.slice(0, historyIndex.value + 1);
+      navigationHistory.value.push(folderId);
+      historyIndex.value = navigationHistory.value.length - 1;
+    }
+
     selectedFolderId.value = folderId;
     loading.value = true;
     error.value = null;
@@ -80,6 +138,29 @@ export const useExplorerStore = defineStore("explorer", () => {
       error.value = err.message || "Failed to load folder contents";
     } finally {
       loading.value = false;
+    }
+  };
+
+  const goBack = async () => {
+    if (canGoBack.value) {
+      historyIndex.value--;
+      const folderId = navigationHistory.value[historyIndex.value];
+      await selectFolder(folderId);
+    }
+  };
+
+  const goForward = async () => {
+    if (canGoForward.value) {
+      historyIndex.value++;
+      const folderId = navigationHistory.value[historyIndex.value];
+      await selectFolder(folderId);
+    }
+  };
+
+  const goToRoot = async () => {
+    const rootFolders = folders.value.filter((f) => f.parentId === null);
+    if (rootFolders.length > 0) {
+      await selectFolder(rootFolders[0].id);
     }
   };
 
@@ -138,6 +219,15 @@ export const useExplorerStore = defineStore("explorer", () => {
     return expandedFolders.value.has(folderId);
   };
 
+  const expandToFolder = (folderId: number) => {
+    // Expand all parent folders
+    let current = findFolderById(folders.value, folderId);
+    while (current) {
+      expandedFolders.value.add(current.id);
+      current = findFolderById(folders.value, current.parentId || 0);
+    }
+  };
+
   return {
     // State
     folders,
@@ -148,6 +238,10 @@ export const useExplorerStore = defineStore("explorer", () => {
     error,
     searchResults,
     expandedFolders,
+    breadcrumbs,
+    navigationHistory,
+    canGoBack,
+    canGoForward,
 
     // Actions
     loadFolderTree,
@@ -157,5 +251,9 @@ export const useExplorerStore = defineStore("explorer", () => {
     clearSearch,
     toggleFolderExpanded,
     isFolderExpanded,
+    expandToFolder,
+    goBack,
+    goForward,
+    goToRoot,
   };
 });

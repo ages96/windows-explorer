@@ -1,6 +1,7 @@
 <template>
   <div id="app" class="app">
     <Header />
+    <Breadcrumb />
     <div class="main-content">
       <div class="panel panel-left">
         <FolderTree />
@@ -14,6 +15,7 @@
 
 <script setup lang="ts">
 import Header from "@/components/Header.vue";
+import Breadcrumb from "@/components/Breadcrumb.vue";
 import FolderTree from "@/components/FolderTree.vue";
 import FolderContent from "@/components/FolderContent.vue";
 </script>
