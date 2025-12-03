@@ -6,7 +6,9 @@
     <div v-else>
       <div class="content-header">
         <h2>{{ selectedFolder?.name }}</h2>
-        <button @click="handleRefresh" class="btn-refresh">🔄 Refresh</button>
+        <button @click="handleRefresh" class="btn-refresh" :disabled="loading">
+          🔄 Refresh
+        </button>
       </div>
 
       <div v-if="loading" class="loading">Loading...</div>
@@ -14,23 +16,24 @@
       <div v-else class="content-list">
         <!-- Subfolders -->
         <div v-if="subfolders && subfolders.length > 0" class="section">
-          <h3>📁 Subfolders</h3>
+          <h3>📁 Subfolders ({{ subfolders.length }})</h3>
           <div class="items-grid">
             <div
               v-for="folder in subfolders"
               :key="folder.id"
               class="item folder-item"
               @click="handleSelectSubfolder(folder.id)"
+              :title="folder.name"
             >
               <div class="item-icon">📁</div>
-              <div class="item-name">{{ folder.name }}</div>
+              <div class="item-name">{{ truncateString(folder.name) }}</div>
             </div>
           </div>
         </div>
 
         <!-- Files -->
         <div v-if="files && files.length > 0" class="section">
-          <h3>📄 Files</h3>
+          <h3>📄 Files ({{ files.length }})</h3>
           <div class="items-grid">
             <div
               v-for="file in files"
@@ -39,7 +42,7 @@
               :title="`${file.name} (${formatFileSize(file.size)})`"
             >
               <div class="item-icon">{{ getFileIcon(file.mimeType) }}</div>
-              <div class="item-name">{{ file.name }}</div>
+              <div class="item-name">{{ truncateString(file.name) }}</div>
               <div class="item-size">{{ formatFileSize(file.size) }}</div>
             </div>
           </div>
@@ -57,6 +60,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useExplorerStore } from "@/stores/explorer";
+import {
+  formatFileSize,
+  getFileIcon,
+  truncateString,
+} from "@/utils/helpers";
 import type { Folder, File } from "@/stores/explorer";
 
 const store = useExplorerStore();
@@ -87,35 +95,6 @@ const handleRefresh = () => {
   if (selectedFolderId.value) {
     store.selectFolder(selectedFolderId.value);
   }
-};
-
-const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return "0 B";
-  const k = 1024;
-  const sizes = ["B", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
-};
-
-const getFileIcon = (mimeType: string): string => {
-  if (mimeType.startsWith("image/")) return "🖼️";
-  if (mimeType.startsWith("video/")) return "🎥";
-  if (mimeType.startsWith("audio/")) return "🎵";
-  if (
-    mimeType.includes("pdf") ||
-    mimeType.includes("document") ||
-    mimeType.includes("word")
-  ) {
-    return "📄";
-  }
-  if (mimeType.includes("sheet") || mimeType.includes("spreadsheet")) {
-    return "📊";
-  }
-  if (mimeType.includes("presentation")) return "📽️";
-  if (mimeType.includes("text") || mimeType.includes("json")) return "📝";
-  if (mimeType.includes("code") || mimeType.includes("script")) return "💻";
-  if (mimeType.includes("archive") || mimeType.includes("zip")) return "📦";
-  return "📎";
 };
 </script>
 
@@ -159,8 +138,13 @@ const getFileIcon = (mimeType: string): string => {
       font-size: 14px;
       transition: background-color 0.2s;
 
-      &:hover {
+      &:hover:not(:disabled) {
         background-color: #1976d2;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
       }
     }
   }
