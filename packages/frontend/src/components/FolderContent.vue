@@ -5,22 +5,29 @@
     </div>
     <div v-else>
       <div class="content-header">
-        <nav class="content-breadcrumb" aria-label="breadcrumb">
-          <span
-            v-for="(item, idx) in breadcrumbs"
-            :key="`crumb-${item.id ?? 'root'}-${idx}`"
-            class="crumb"
+        <nav
+            class="content-breadcrumb"
+            aria-label="breadcrumb"
+            :title="fullPath"
           >
-            <button
-              class="crumb-btn"
-              @click="handleBreadcrumbClick(item.id)"
-              :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined"
-            >
-              {{ item.name }}
-            </button>
-            <span v-if="idx < breadcrumbs.length - 1" class="sep">/</span>
-          </span>
-        </nav>
+            <div class="crumb-row">
+              <span
+                v-for="(item, idx) in breadcrumbs"
+                :key="`crumb-${item.id ?? 'root'}-${idx}`"
+                class="crumb"
+              >
+                <button
+                  class="crumb-btn"
+                  @click="handleBreadcrumbClick(item.id)"
+                  :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined"
+                >
+                  {{ item.name }}
+                </button>
+                <span v-if="idx < breadcrumbs.length - 1" class="sep">/</span>
+              </span>
+            </div>
+            <div class="crumb-full" v-if="fullPath">{{ fullPath }}</div>
+          </nav>
 
         <button @click="handleRefresh" class="btn-refresh" :disabled="loading">
           🔄 Refresh
@@ -109,6 +116,11 @@ const handleSelectSubfolder = (folderId: number) => {
 };
 
 const breadcrumbs = computed(() => store.breadcrumbs);
+
+const fullPath = computed(() => {
+  if (!breadcrumbs.value || breadcrumbs.value.length === 0) return "";
+  return breadcrumbs.value.map((b) => b.name).join(" / ");
+});
 
 const handleBreadcrumbClick = async (id: number | null) => {
   if (id === null) {
