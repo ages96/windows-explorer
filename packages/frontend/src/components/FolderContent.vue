@@ -5,30 +5,7 @@
     </div>
     <div v-else>
       <div class="content-header">
-        <nav
-            class="content-breadcrumb"
-            aria-label="breadcrumb"
-            :title="fullPath"
-          >
-            <div class="crumb-row">
-              <span
-                v-for="(item, idx) in breadcrumbs"
-                :key="`crumb-${item.id ?? 'root'}-${idx}`"
-                class="crumb"
-              >
-                <button
-                  class="crumb-btn"
-                  @click="handleBreadcrumbClick(item.id)"
-                  :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined"
-                >
-                  {{ item.name }}
-                </button>
-                <span v-if="idx < breadcrumbs.length - 1" class="sep">/</span>
-              </span>
-            </div>
-            <div class="crumb-full" v-if="fullPath">{{ fullPath }}</div>
-          </nav>
-
+        <h2>{{ selectedFolder?.name }}</h2>
         <button @click="handleRefresh" class="btn-refresh" :disabled="loading">
           🔄 Refresh
         </button>
@@ -115,21 +92,7 @@ const handleSelectSubfolder = (folderId: number) => {
   store.selectFolder(folderId);
 };
 
-const breadcrumbs = computed(() => store.breadcrumbs);
-
-const fullPath = computed(() => {
-  if (!breadcrumbs.value || breadcrumbs.value.length === 0) return "";
-  return breadcrumbs.value.map((b) => b.name).join(" / ");
-});
-
-const handleBreadcrumbClick = async (id: number | null) => {
-  if (id === null) {
-    await store.goToRoot();
-    return;
-  }
-
-  await store.selectFolder(id);
-};
+// breadcrumbs UI reverted to original single-folder title
 
 const handleRefresh = () => {
   if (selectedFolderId.value) {
