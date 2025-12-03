@@ -5,7 +5,23 @@
     </div>
     <div v-else>
       <div class="content-header">
-        <h2>{{ selectedFolder?.name }}</h2>
+        <nav class="content-breadcrumb" aria-label="breadcrumb">
+          <span
+            v-for="(item, idx) in breadcrumbs"
+            :key="`crumb-${item.id ?? 'root'}-${idx}`"
+            class="crumb"
+          >
+            <button
+              class="crumb-btn"
+              @click="handleBreadcrumbClick(item.id)"
+              :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined"
+            >
+              {{ item.name }}
+            </button>
+            <span v-if="idx < breadcrumbs.length - 1" class="sep">/</span>
+          </span>
+        </nav>
+
         <button @click="handleRefresh" class="btn-refresh" :disabled="loading">
           🔄 Refresh
         </button>
@@ -58,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+
 import { computed } from "vue";
 import { useExplorerStore } from "@/stores/explorer";
 import {
@@ -89,6 +106,17 @@ const isEmpty = computed(() => {
 
 const handleSelectSubfolder = (folderId: number) => {
   store.selectFolder(folderId);
+};
+
+const breadcrumbs = computed(() => store.breadcrumbs);
+
+const handleBreadcrumbClick = async (id: number | null) => {
+  if (id === null) {
+    await store.goToRoot();
+    return;
+  }
+
+  await store.selectFolder(id);
 };
 
 const handleRefresh = () => {
