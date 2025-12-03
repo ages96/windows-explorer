@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Folder {
+  id        Int       @id @default(autoincrement())
+  name      String
+  parentId  Int?
+  parent    Folder?   @relation("ParentChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[]  @relation("ParentChildren")
+  files     File[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([parentId])
+  @@fulltext([name])
+}
+
+model File {
+  id        Int       @id @default(autoincrement())
+  name      String
+  folderId  Int
+  folder    Folder    @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  size      Int       @default(0)
+  mimeType  String    @default("application/octet-stream")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([folderId])
+  @@fulltext([name])
+}
