@@ -107,7 +107,6 @@ const handleRefresh = () => {
   border-left: 1px solid #e0e0e0;
 
   .empty-state {
-    display: flex;
     align-items: center;
     justify-content: center;
     height: 100%;

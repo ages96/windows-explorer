@@ -34,7 +34,11 @@
       <div v-if="searchResults.files.length > 0" class="results-section">
         <h4>📄 Files ({{ searchResults.files.length }})</h4>
         <ul class="results-list">
-          <li v-for="file in searchResults.files" :key="`file-${file.id}`">
+          <li
+            v-for="file in searchResults.files"
+            :key="`file-${file.id}`"
+            @click="handleSelectFileResult(file.folderId)"
+          >
             {{ file.name }}
           </li>
         </ul>
@@ -81,6 +85,12 @@ const handleClearSearch = () => {
 };
 
 const handleSelectFolderResult = (folderId: number) => {
+  store.expandToFolder(folderId);
+  store.selectFolder(folderId);
+  handleClearSearch();
+};
+
+const handleSelectFileResult = (folderId: number) => {
   store.expandToFolder(folderId);
   store.selectFolder(folderId);
   handleClearSearch();

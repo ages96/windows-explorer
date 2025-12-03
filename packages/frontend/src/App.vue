@@ -50,11 +50,10 @@ body {
 }
 
 .panel {
-  display: flex;
   overflow: hidden;
 
   &.panel-left {
-    flex: 0 0 30%;
+    flex: 0 0 20%;
     border-right: 1px solid #e0e0e0;
   }
 

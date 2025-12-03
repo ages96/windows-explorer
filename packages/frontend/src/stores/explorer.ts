@@ -14,6 +14,7 @@ export interface Folder {
 export interface File {
   id: number;
   name: string;
+  folderId: number;
   size: number;
   mimeType: string;
   createdAt: string;
