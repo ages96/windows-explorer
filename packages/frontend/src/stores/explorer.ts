@@ -54,11 +54,14 @@ export const useExplorerStore = defineStore("explorer", () => {
     const buildPath = (folder: Folder | undefined): string[] => {
       if (!folder) return [];
       const path: string[] = [folder.name];
-      let current = findFolderById(folders.value, folder.parentId || 0);
+      // Start from the folder's parentId (may be null) and walk up
+      let parentId: number | null = folder.parentId ?? null;
 
-      while (current) {
+      while (parentId !== null) {
+        const current = findFolderById(folders.value, parentId);
+        if (!current) break;
         path.unshift(current.name);
-        current = findFolderById(folders.value, current.parentId || 0);
+        parentId = current.parentId ?? null;
       }
 
       return path;
