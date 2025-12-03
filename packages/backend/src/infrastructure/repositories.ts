@@ -120,7 +120,6 @@ export class FolderRepository {
       where: {
         name: {
           contains: query,
-          mode: "insensitive",
         },
       },
       orderBy: { name: "asc" },
@@ -180,7 +179,6 @@ export class FileRepository {
       where: {
         name: {
           contains: query,
-          mode: "insensitive",
         },
       },
       orderBy: { name: "asc" },
