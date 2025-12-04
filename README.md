@@ -295,8 +295,4 @@ MIT
 
 ## Author
 
-Agus Santoso (ages96)
-
----
-
-Built with ❤️ using modern web technologies
+ages96
