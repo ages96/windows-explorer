@@ -126,6 +126,15 @@ export class FolderRepository {
       take: 50,
     });
   }
+
+  async searchFoldersPaged(query: string, take = 50, skip = 0) {
+    return prisma.folder.findMany({
+      where: { name: { contains: query } },
+      orderBy: { name: "asc" },
+      take,
+      skip,
+    });
+  }
 }
 
 export class FileRepository {
@@ -183,6 +192,14 @@ export class FileRepository {
       },
       orderBy: { name: "asc" },
       take: 50,
+    });
+  }
+  async searchFilesPaged(query: string, take = 50, skip = 0) {
+    return prisma.file.findMany({
+      where: { name: { contains: query } },
+      orderBy: { name: "asc" },
+      take,
+      skip,
     });
   }
 }

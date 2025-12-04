@@ -76,7 +76,21 @@ export const folderRoutes = new Elysia({ prefix: "/api/v1/folders" })
       if (!query.q || query.q.length < 2) {
         throw new ValidationError("Search query must be at least 2 characters");
       }
-      const results = await folderService.searchFolders(query.q);
+      const limit = query.limit ? parseInt(query.limit as string, 10) : 50;
+      const offset = query.offset ? parseInt(query.offset as string, 10) : 0;
+
+      if (isNaN(limit) || limit <= 0) {
+        throw new ValidationError("Invalid 'limit' parameter");
+      }
+      if (isNaN(offset) || offset < 0) {
+        throw new ValidationError("Invalid 'offset' parameter");
+      }
+
+      const results = await folderService.searchFoldersPaged(
+        query.q,
+        limit,
+        offset
+      );
       return {
         success: true,
         data: results,
@@ -139,7 +153,17 @@ export const fileRoutes = new Elysia({ prefix: "/api/v1/files" })
       if (!query.q || query.q.length < 2) {
         throw new ValidationError("Search query must be at least 2 characters");
       }
-      const results = await fileService.searchFiles(query.q);
+      const limit = query.limit ? parseInt(query.limit as string, 10) : 50;
+      const offset = query.offset ? parseInt(query.offset as string, 10) : 0;
+
+      if (isNaN(limit) || limit <= 0) {
+        throw new ValidationError("Invalid 'limit' parameter");
+      }
+      if (isNaN(offset) || offset < 0) {
+        throw new ValidationError("Invalid 'offset' parameter");
+      }
+
+      const results = await fileService.searchFilesPaged(query.q, limit, offset);
       return {
         success: true,
         data: results,

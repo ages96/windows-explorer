@@ -43,8 +43,14 @@ export class FolderService {
     if (!query || query.trim().length === 0) {
       throw new Error("Search query cannot be empty");
     }
-
     return this.folderRepository.searchFolders(query);
+  }
+  
+  async searchFoldersPaged(query: string, take = 50, skip = 0) {
+    if (!query || query.trim().length === 0) {
+      throw new Error("Search query cannot be empty");
+    }
+    return this.folderRepository.searchFoldersPaged(query, take, skip);
   }
 }
 
@@ -76,7 +82,13 @@ export class FileService {
     if (!query || query.trim().length === 0) {
       throw new Error("Search query cannot be empty");
     }
-
     return this.fileRepository.searchFiles(query);
+  }
+  
+  async searchFilesPaged(query: string, take = 50, skip = 0) {
+    if (!query || query.trim().length === 0) {
+      throw new Error("Search query cannot be empty");
+    }
+    return this.fileRepository.searchFilesPaged(query, take, skip);
   }
 }
